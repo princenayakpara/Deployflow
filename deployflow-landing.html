@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeployFlow | Ship faster. Deploy smarter.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Reset & Custom Properties */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-surface: #111118;
+      --bg-surface-hover: #16161f;
+      --accent-primary: #7c6af7;
+      --accent-hover: #5b4fd4;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --border-color: #2a2a3a;
+      --success: #22c55e;
+      --font-heading: 'Syne', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --transition: all 0.2s ease;
+      --section-padding: 100px 20px;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    h1, h2, h3, h4, .logo-text { font-family: var(--font-heading); }
+    .max-w { max-width: 1200px; margin: 0 auto; }
+    .text-center { text-align: center; }
+    
+    /* Reveal Animation Utilities */
+    .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+      font-family: var(--font-body);
+      border: none;
+    }
+    .btn-primary { background: var(--accent-primary); color: white; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 10px 20px -10px var(--accent-primary); }
+    .btn-ghost { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-ghost:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+
+    /* 1. Navbar */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10, 10, 15, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+    .nav-container {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; max-width: 1200px; margin: 0 auto;
+    }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: white; }
+    .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); border-radius: 8px; display: grid; place-items: center; font-weight: bold; font-family: var(--font-heading);}
+    .logo-text { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; transition: var(--transition); font-weight: 500; }
+    .nav-links a:hover { color: white; }
+    .nav-actions { display: flex; gap: 16px; align-items: center; }
+    .menu-toggle { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+    /* 2. Hero Section */
+    .hero {
+      padding: 180px 20px 80px; position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; top: 20%; left: 50%; transform: translate(-50%, -50%);
+      width: 800px; height: 800px; background: radial-gradient(circle, rgba(124,106,247,0.15) 0%, rgba(10,10,15,0) 70%);
+      z-index: 0; pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; text-align: center; max-width: 800px; margin: 0 auto; }
+    .badge {
+      display: inline-block; padding: 6px 16px; border-radius: 20px;
+      background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.2);
+      color: var(--accent-primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 24px;
+    }
+    .hero h1 { font-size: clamp(3rem, 6vw, 5rem); font-weight: 800; line-height: 1.1; letter-spacing: -1px; margin-bottom: 24px; }
+    .hero p { font-size: clamp(1.1rem, 2vw, 1.25rem); color: var(--text-muted); margin-bottom: 40px; max-width: 600px; margin-inline: auto; }
+    .hero-ctas { display: flex; justify-content: center; gap: 16px; margin-bottom: 80px; }
+
+    /* Terminal Mockup */
+    .terminal-container {
+      position: relative; max-width: 800px; margin: 0 auto;
+      background: #0d0d12; border: 1px solid var(--border-color); border-radius: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); overflow: hidden;
+      text-align: left;
+    }
+    .terminal-header {
+      display: flex; gap: 8px; padding: 12px 16px; background: #15151e; border-bottom: 1px solid var(--border-color);
+    }
+    .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .term-dot.r { background: #ff5f56; } .term-dot.y { background: #ffbd2e; } .term-dot.g { background: #27c93f; }
+    .terminal-body {
+      padding: 24px; font-family: var(--font-mono); font-size: 0.9rem; color: var(--text-muted);
+      height: 250px; overflow-y: hidden;
+    }
+    .log-line { margin-bottom: 8px; opacity: 0; }
+    .log-cmd { color: var(--accent-primary); }
+    .log-success { color: var(--success); }
+
+    .floating-badge {
+      position: absolute; background: var(--bg-surface); border: 1px solid var(--border-color);
+      padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
+      display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+      animation: float 6s ease-in-out infinite; z-index: 10;
+    }
+    .badge-1 { top: -20px; right: -20px; }
+    .badge-2 { bottom: 40px; left: -30px; animation-delay: -3s; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    /* 3. Social Proof */
+    .social-proof { padding: 40px 20px; border-bottom: 1px solid var(--border-color); text-align: center; }
+    .social-proof p { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px; }
+    .logos { display: flex; justify-content: center; gap: clamp(20px, 5vw, 60px); flex-wrap: wrap; opacity: 0.5; filter: grayscale(100%); }
+    .logos svg { height: 24px; max-width: 120px; transition: var(--transition); }
+    .logos svg:hover { opacity: 1; filter: grayscale(0%); }
+
+    /* 4. Features Grid */
+    .features { padding: var(--section-padding); }
+    .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 60px; font-weight: 700; }
+    .grid-3x2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .feature-card {
+      background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 32px; transition: var(--transition); position: relative; overflow: hidden;
+    }
+    .feature-card:hover { border-color: var(--accent-primary); transform: translateY(-5px); background: var(--bg-surface-hover); }
+    .feature-icon {
+      width: 48px; height: 48px; background: rgba(124,106,247,0.1); color: var(--accent-primary);
+      border-radius: 12px; display: grid; place-items: center; font-size: 1.5rem; margin-bottom: 24px;
+    }
+    .feature-card h3 { font-size: 1.25rem; margin-bottom: 12px; }
+    .feature-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* 5. How It Works */
+    .steps { padding: var(--section-padding); background: linear-gradient(to bottom, transparent, rgba(17,17,24,0.5), transparent); }
+    .steps-container { display: flex; justify-content: space-between; position: relative; max-width: 1000px; margin: 0 auto; gap: 20px; }
+    .step-line {
+      position: absolute; top: 40px; left: 10%; right: 10%; height: 2px;
+      background: var(--border-color); z-index: 0;
+    }
+    .step-line-fill {
+      position: absolute; top: 0; left: 0; height: 100%; background: var(--accent-primary); width: 0;
+      transition: width 1.5s ease-out;
+    }
+    .step { position: relative; z-index: 1; text-align: center; flex: 1; }
+    .step-num {
+      width: 80px; height: 80px; background: var(--bg-dark); border: 2px solid var(--border-color);
+      border-radius: 50%; display: grid; place-items: center; font-size: 2rem; font-family: var(--font-heading);
+      font-weight: 700; margin: 0 auto 24px; transition: var(--transition);
+    }
+    .step.active .step-num { border-color: var(--accent-primary); color: var(--accent-primary); box-shadow: 0 0 30px rgba(124,106,247,0.2); }
+    .step h3 { font-size: 1.25rem; margin-bottom: 12px; }
+    .step p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* 6. Live Demo Stats section */
+    .demo-stats { padding: var(--section-padding); display: flex; align-items: center; gap: 60px; max-width: 1200px; margin: 0 auto; }
+    .demo-text { flex: 1; }
+    .demo-text h2 { font-size: 2.5rem; margin-bottom: 24px; line-height: 1.2; }
+    .demo-text p { color: var(--text-muted); margin-bottom: 40px; font-size: 1.1rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .stat-card { border-left: 2px solid var(--accent-primary); padding-left: 16px; }
+    .stat-num { font-size: 2.5rem; font-family: var(--font-heading); font-weight: 800; margin-bottom: 8px; }
+    .stat-label { color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+    .demo-visual { flex: 1; position: relative; }
+
+    /* 7. Pricing */
+    .pricing { padding: var(--section-padding); }
+    .billing-toggle { display: flex; justify-content: center; align-items: center; margin-bottom: 60px; gap: 16px; }
+    .toggle-switch {
+      position: relative; width: 60px; height: 32px; background: var(--bg-surface);
+      border-radius: 32px; cursor: pointer; border: 1px solid var(--border-color);
+    }
+    .toggle-knob {
+      position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+      background: var(--accent-primary); border-radius: 50%; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .toggle-switch.annual .toggle-knob { transform: translateX(28px); }
+    .discount { color: var(--success); font-size: 0.85rem; font-weight: 600; background: rgba(34,197,94,0.1); padding: 4px 12px; border-radius: 20px;}
+    
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; max-width: 1000px; margin: 0 auto; }
+    .price-card {
+      background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 40px;
+      display: flex; flex-direction: column; position: relative;
+    }
+    .price-card.pro { border-color: var(--accent-primary); background: linear-gradient(180deg, rgba(124,106,247,0.05), var(--bg-surface)); transform: scale(1.05); }
+    .pro-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent-primary); color: white; padding: 4px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+    .plan-name { font-size: 1.25rem; margin-bottom: 16px; color: var(--text-muted); }
+    .price-card.pro .plan-name { color: var(--text-main); font-weight: 600; }
+    .price { font-size: 3.5rem; font-weight: 800; font-family: var(--font-heading); margin-bottom: 8px; display: flex; align-items: baseline; }
+    .price span { font-size: 1rem; color: var(--text-muted); font-weight: 400; margin-left: 8px; }
+    .plan-desc { color: var(--text-muted); margin-bottom: 32px; font-size: 0.95rem; line-height: 1.5; }
+    .feature-list { list-style: none; margin-bottom: 40px; flex: 1; }
+    .feature-list li { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; color: var(--text-muted); font-size: 0.95rem; }
+    .feature-list li::before { content: '✓'; color: var(--accent-primary); font-weight: bold; }
+    .price-card .btn { width: 100%; }
+
+    /* 8. Testimonials */
+    .testimonials { padding: var(--section-padding); background: #0c0c12; }
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .testi-card { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 16px; padding: 32px; }
+    .stars { color: #f59e0b; margin-bottom: 16px; font-size: 1.2rem; }
+    .quote { font-size: 1.05rem; line-height: 1.6; margin-bottom: 24px; font-style: italic; }
+    .author { display: flex; align-items: center; gap: 16px; }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f0abfc, #a855f7); display: grid; place-items: center; font-weight: bold; font-family: var(--font-heading);}
+    .a-info h4 { font-size: 1rem; margin-bottom: 2px; }
+    .a-info p { color: var(--text-muted); font-size: 0.85rem; }
+
+    /* 9. CTA Banner */
+    .cta-banner { padding: 100px 20px; text-align: center; }
+    .cta-inner {
+      background: linear-gradient(135deg, var(--bg-surface), #1a153a); border: 1px solid var(--border-color);
+      border-radius: 24px; padding: 80px 40px; max-width: 1000px; margin: 0 auto; position: relative; overflow: hidden;
+    }
+    .cta-inner::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top right, rgba(124,106,247,0.2), transparent 50%); pointer-events: none; }
+    .cta-inner h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 20px; position: relative; z-index: 1;}
+    .cta-inner p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 40px; position: relative; z-index: 1;}
+    .small-text { display: block; margin-top: 16px; font-size: 0.85rem; color: var(--text-muted); }
+
+    /* 10. Footer */
+    footer { border-top: 1px solid var(--border-color); padding: 80px 20px 40px; background: var(--bg-dark); }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 40px; max-width: 1200px; margin: 0 auto 60px; }
+    .f-desc { color: var(--text-muted); margin-top: 16px; max-width: 250px; font-size: 0.95rem; }
+    .f-col h4 { font-size: 1rem; margin-bottom: 24px; }
+    .f-col ul { list-style: none; }
+    .f-col li { margin-bottom: 12px; }
+    .f-col a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; transition: var(--transition); }
+    .f-col a:hover { color: var(--accent-primary); }
+    .f-bottom { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding-top: 32px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.9rem; }
+    .socials { display: flex; gap: 16px; }
+    .socials a { color: var(--text-muted); transition: var(--transition); font-size: 1.2rem; text-decoration: none;}
+    .socials a:hover { color: white; }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .steps-container { flex-direction: column; gap: 60px; }
+      .step-line { display: none; }
+      .demo-stats { flex-direction: column; }
+      .price-card.pro { transform: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions .btn-ghost { display: none; }
+      .menu-toggle { display: block; }
+      .hero { padding-top: 140px; }
+      .hero-ctas { flex-direction: column; padding: 0 20px;}
+      .footer-grid { grid-template-columns: 1fr; }
+      .f-bottom { flex-direction: column; gap: 24px; text-align: center; }
+      .stats-grid { grid-template-columns: 1fr;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Navbar -->
+  <nav id="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">DF</div>
+        <span class="logo-text">DeployFlow</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#">Docs</a>
+      </div>
+      <div class="nav-actions">
+        <a href="#" class="btn btn-ghost">Log in</a>
+        <a href="#" class="btn btn-primary">Start for free</a>
+        <button class="menu-toggle">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. Hero Section -->
+  <section class="hero text-center">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="badge reveal">Now in public beta ✦</div>
+      <h1 class="reveal delay-1">Deploy anything.<br>In seconds.</h1>
+      <p class="reveal delay-2">Connect your GitHub repo, pick a framework, and go live on a global edge network — no config required.</p>
+      <div class="hero-ctas reveal delay-3">
+        <a href="#" class="btn btn-primary" style="padding: 16px 32px; font-size: 1.1rem;">Start deploying free</a>
+        <a href="#demo" class="btn btn-ghost" style="padding: 16px 32px; font-size: 1.1rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-right:8px"><path d="M8 5v14l11-7z"/></svg>
+          View demo
+        </a>
+      </div>
+    </div>
+
+    <div class="terminal-container reveal delay-3" id="hero-terminal">
+      <div class="floating-badge badge-1">✓ Ready</div>
+      <div class="floating-badge badge-2">⚡ Building</div>
+      <div class="terminal-header">
+        <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+      </div>
+      <div class="terminal-body" id="hero-logs">
+        <!-- Logs injected via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Social Proof -->
+  <section class="social-proof reveal">
+    <p>Trusted by developers at</p>
+    <div class="logos max-w">
+      <!-- Simple SVG placeholders representing logos -->
+      <svg viewBox="0 0 100 30" fill="currentColor"><text x="0" y="20" font-family="var(--font-heading)" font-weight="bold" font-size="20">Acme Corp</text></svg>
+      <svg viewBox="0 0 100 30" fill="currentColor"><text x="0" y="20" font-family="var(--font-heading)" font-weight="bold" font-size="20">GlobalNet</text></svg>
+      <svg viewBox="0 0 100 30" fill="currentColor"><text x="0" y="20" font-family="var(--font-heading)" font-weight="bold" font-size="20">TechFlow</text></svg>
+      <svg viewBox="0 0 100 30" fill="currentColor"><text x="0" y="20" font-family="var(--font-heading)" font-weight="bold" font-size="20">HyperApp</text></svg>
+      <svg viewBox="0 0 100 30" fill="currentColor"><text x="0" y="20" font-family="var(--font-heading)" font-weight="bold" font-size="20">DataSync</text></svg>
+    </div>
+  </section>
+
+  <!-- 4. Features Grid -->
+  <section id="features" class="features max-w">
+    <h2 class="section-title reveal">Everything you need to ship</h2>
+    <div class="grid-3x2">
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Deployments</h3>
+        <p>Push to GitHub and go live in under 60 seconds with our optimized build pipeline.</p>
+      </div>
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon">🌐</div>
+        <h3>Global Edge Network</h3>
+        <p>Your app is automatically deployed to 27 edge locations worldwide. Sub-50ms latency anywhere.</p>
+      </div>
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon">🔒</div>
+        <h3>Auto SSL</h3>
+        <p>Free wildcard SSL certificates provisioned and renewed automatically for all your domains.</p>
+      </div>
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon">📊</div>
+        <h3>Real-time Logs</h3>
+        <p>Stream build and runtime logs live directly in your browser via optimized WebSockets.</p>
+      </div>
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon">🔄</div>
+        <h3>Rollback Instantly</h3>
+        <p>Made a mistake? Don't panic. One-click instant rollback to any previous successful deployment.</p>
+      </div>
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon">🌍</div>
+        <h3>Custom Domains</h3>
+        <p>Add your custom domain in 30 seconds. Point your CNAME record to us, and you're done.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. How It Works -->
+  <section id="how-it-works" class="steps">
+    <h2 class="section-title reveal">Deploy in 3 steps</h2>
+    <div class="steps-container">
+      <div class="step-line"><div class="step-line-fill" id="step-fill"></div></div>
+      <div class="step reveal" data-step="1">
+        <div class="step-num">1</div>
+        <h3>Connect</h3>
+        <p>Link your GitHub repository in one click.</p>
+      </div>
+      <div class="step reveal delay-1" data-step="2">
+        <div class="step-num">2</div>
+        <h3>Configure</h3>
+        <p>Choose your framework and set environment variables.</p>
+      </div>
+      <div class="step reveal delay-2" data-step="3">
+        <div class="step-num">3</div>
+        <h3>Deploy</h3>
+        <p>Click deploy. We automatically build and serve globally.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Demo & Stats -->
+  <section id="demo" class="demo-stats">
+    <div class="demo-visual reveal">
+      <div class="terminal-container" id="scroll-terminal">
+        <div class="terminal-header">
+          <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+        </div>
+        <div class="terminal-body" id="demo-logs">
+          <!-- Populated on scroll -->
+        </div>
+      </div>
+    </div>
+    <div class="demo-text reveal delay-1">
+      <h2>Watch it deploy.<br>It's that fast.</h2>
+      <p>Stop waiting on slow CI/CD pipelines. Our distributed build infrastructure compiles your code instantly and caches dependencies intelligently.</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" data-target="45">0</div>
+          <div class="stat-label">Avg build time (sec)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" data-target="99.99">0</div>
+          <div class="stat-label">Uptime guarantee (%)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" data-target="27">0</div>
+          <div class="stat-label">Global edge nodes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" data-target="10">0</div>
+          <div class="stat-label">Thousands of devs</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Pricing -->
+  <section id="pricing" class="pricing">
+    <h2 class="section-title reveal">Simple, transparent pricing</h2>
+    <div class="billing-toggle reveal">
+      <span style="color:var(--text-muted);font-weight:600;">Monthly</span>
+      <div class="toggle-switch" id="billing-toggle">
+        <div class="toggle-knob"></div>
+      </div>
+      <span style="font-weight:600;">Annually</span>
+      <span class="discount">Save 20%</span>
+    </div>
+    
+    <div class="pricing-grid">
+      <div class="price-card reveal delay-1">
+        <h3 class="plan-name">Hobby</h3>
+        <div class="price" data-monthly="0" data-annual="0">$0<span>/mo</span></div>
+        <p class="plan-desc">Perfect for side projects and personal websites.</p>
+        <ul class="feature-list">
+          <li>3 Projects</li>
+          <li>100 Deployments / month</li>
+          <li>Community Support</li>
+          <li>Basic Edge Network</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Start Building</a>
+      </div>
+      
+      <div class="price-card pro reveal delay-2">
+        <div class="pro-badge">Most Popular</div>
+        <h3 class="plan-name">Pro</h3>
+        <div class="price" id="pro-price" data-monthly="19" data-annual="15">$19<span>/mo</span></div>
+        <p class="plan-desc">For professionals and growing applications.</p>
+        <ul class="feature-list">
+          <li>Unlimited Projects</li>
+          <li>Unlimited Deployments</li>
+          <li>Custom Domains</li>
+          <li>Priority Email Support</li>
+          <li>Advanced Analytics</li>
+        </ul>
+        <a href="#" class="btn btn-primary">Start 14-day trial</a>
+      </div>
+      
+      <div class="price-card reveal delay-3">
+        <h3 class="plan-name">Team</h3>
+        <div class="price" id="team-price" data-monthly="49" data-annual="39">$49<span>/mo</span></div>
+        <p class="plan-desc">For teams requiring collaboration and security.</p>
+        <ul class="feature-list">
+          <li>Up to 10 Team Members</li>
+          <li>Role-based Access (RBAC)</li>
+          <li>SAML Single Sign-On</li>
+          <li>99.99% Uptime SLA</li>
+          <li>24/7 Dedicated Support</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Contact Sales</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Testimonials -->
+  <section class="testimonials">
+    <div class="max-w">
+      <h2 class="section-title reveal">Loved by developers</h2>
+      <div class="testi-grid">
+        <div class="testi-card reveal delay-1">
+          <div class="stars">★★★★★</div>
+          <p class="quote">"DeployFlow replaced our entire complex AWS pipeline. What used to take 20 minutes now takes 45 seconds. It's magical."</p>
+          <div class="author">
+            <div class="avatar">SJ</div>
+            <div class="a-info">
+              <h4>Sarah Jenkins</h4>
+              <p>Lead Engineer, HyperApp</p>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal delay-2">
+          <div class="stars">★★★★★</div>
+          <p class="quote">"The real-time logs and instant rollbacks saved us during a catastrophic bug in production. Best deployment platform out there."</p>
+          <div class="author">
+            <div class="avatar">MK</div>
+            <div class="a-info">
+              <h4>Marcus King</h4>
+              <p>CTO, DataSync</p>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal delay-3">
+          <div class="stars">★★★★★</div>
+          <p class="quote">"I literally connected my GitHub repo and it just worked. Zero configuration needed for my Next.js site. Incredible developer experience."</p>
+          <div class="author">
+            <div class="avatar">AL</div>
+            <div class="a-info">
+              <h4>Alex Lee</h4>
+              <p>Indie Hacker</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. CTA Banner -->
+  <section class="cta-banner">
+    <div class="cta-inner reveal">
+      <h2>Ready to ship your first project?</h2>
+      <p>Join 10,000+ developers deploying faster with DeployFlow.</p>
+      <a href="#" class="btn btn-primary" style="padding: 16px 40px; font-size: 1.1rem; box-shadow: 0 10px 30px -10px var(--bg-dark);">Start for free — no credit card required</a>
+      <span class="small-text">Free tier includes 3 projects and 100 deployments/month</span>
+    </div>
+  </section>
+
+  <!-- 10. Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="f-col">
+        <a href="#" class="logo">
+          <div class="logo-icon">DF</div>
+          <span class="logo-text">DeployFlow</span>
+        </a>
+        <p class="f-desc">The modern deployment platform for frontend teams and independent developers. Ship faster.</p>
+      </div>
+      <div class="f-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Developers</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Status</a></li>
+          <li><a href="#">GitHub</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <p>© 2025 DeployFlow Inc. All rights reserved.</p>
+      <div class="socials">
+        <a href="#">GITHUB</a>
+        <a href="#">TWITTER</a>
+        <a href="#">DISCORD</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Reveal Animations on Scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          if (entry.target.id === 'how-it-works') animateSteps();
+          if (entry.target.id === 'demo') {
+            animateStats();
+            if(!scrollTerminalRun) runTerminalAnimation(document.getElementById('demo-logs'));
+            scrollTerminalRun = true;
+          }
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal, #how-it-works, #demo').forEach(el => observer.observe(el));
+
+    // Navbar Blur on Scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 20) {
+        nav.style.background = 'rgba(10, 10, 15, 0.9)';
+        nav.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.5)';
+      } else {
+        nav.style.background = 'rgba(10, 10, 15, 0.7)';
+        nav.style.boxShadow = 'none';
+      }
+    });
+
+    // Terminal Animation Definition
+    const logsData = [
+      { text: "> deployflow deploy --prod", class: "log-cmd" },
+      { text: "DeployFlow CLI v1.0.4", delay: 300 },
+      { text: "✓ Found package.json (ReactApp)", class: "log-success", delay: 600 },
+      { text: "⚙ Building application...", delay: 400 },
+      { text: "  - Installing dependencies...", delay: 800 },
+      { text: "  - Compiling assets...", delay: 1200 },
+      { text: "✓ Build completed in 1.2s", class: "log-success", delay: 800 },
+      { text: "⚙ Uploading to global edge network...", delay: 400 },
+      { text: "✓ Asset routing configured", class: "log-success", delay: 700 },
+      { text: "✓ SSL certificate generated automatically", class: "log-success", delay: 500 },
+      { text: " ", delay: 200 },
+      { text: "🚀 SUCCESS! Deployed to:", class: "log-success", delay: 300 },
+      { text: "https://myapp.deployflow.app", class: "log-cmd", delay: 200 }
+    ];
+
+    let scrollTerminalRun = false;
+
+    async function runTerminalAnimation(container) {
+      container.innerHTML = '';
+      for (const log of logsData) {
+        await new Promise(r => setTimeout(r, log.delay || 100));
+        const p = document.createElement('div');
+        p.className = `log-line ${log.class || ''}`;
+        p.textContent = log.text;
+        container.appendChild(p);
+        
+        // requestAnimationFrame ensures CSS transition triggers
+        requestAnimationFrame(() => {
+          setTimeout(() => p.style.opacity = '1', 10);
+        });
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    // Run hero terminal immediately
+    setTimeout(() => {
+      runTerminalAnimation(document.getElementById('hero-logs'));
+    }, 1000);
+
+    // How It Works Line Animation
+    function animateSteps() {
+      const fill = document.getElementById('step-fill');
+      const steps = document.querySelectorAll('.step');
+      
+      setTimeout(() => { fill.style.width = '100%'; }, 500);
+      
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          step.classList.add('active');
+        }, 800 + (idx * 600));
+      });
+    }
+
+    // Stats Counter Animation
+    function animateStats() {
+      const stats = document.querySelectorAll('.stat-num');
+      stats.forEach(stat => {
+        const target = parseFloat(stat.getAttribute('data-target'));
+        const duration = 2000;
+        const start = performance.now();
+        
+        const update = (time) => {
+          const elapsed = time - start;
+          const progress = Math.min(elapsed / duration, 1);
+          
+          // Easing 
+          const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+          const current = (target * easeOutQuart).toFixed(target % 1 === 0 ? 0 : 2);
+          
+          stat.innerText = target === 99.99 ? "99.99" : current;
+          
+          if (progress < 1) requestAnimationFrame(update);
+        };
+        requestAnimationFrame(update);
+      });
+    }
+
+    // Pricing Toggle
+    const toggle = document.getElementById('billing-toggle');
+    const proPrice = document.getElementById('pro-price');
+    const teamPrice = document.getElementById('team-price');
+    
+    toggle.addEventListener('click', () => {
+      const isAnnual = toggle.classList.toggle('annual');
+      
+      [proPrice, teamPrice].forEach(el => {
+        el.style.opacity = 0;
+        setTimeout(() => {
+          el.innerHTML = `$${el.getAttribute(isAnnual ? 'data-annual' : 'data-monthly')}<span>/mo</span>`;
+          el.style.opacity = 1;
+        }, 200);
+      });
+    });
+  </script>
+</body>
+</html>
